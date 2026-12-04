@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "zmk",
+  "model": "model.wasm",
+  "configuresServers": ["clangd"],
+  "settings": [
+    { "key": "config", "type": "string", "scope": "folder", "title": "Build configuration: a configs/*.yaml name" },
+    { "key": "target", "type": "string", "scope": "folder", "title": "Ninja target to build; the configuration's default when unset" },
+    { "key": "gnb", "type": "string", "default": "gnb", "title": "The build script, relative to the root: gnb, or gnbc in a dev container" },
+    { "key": "gnbFlags", "type": "array", "default": [], "title": "Flags for gnb, before --" },
+    { "key": "gnFlags", "type": "array", "default": [], "title": "Flags after --, for ninja" },
+    { "key": "env", "type": "object", "default": {}, "title": "Environment for builds: a string sets a variable, null removes it" },
+    { "key": "queryDriver", "type": "array", "default": [], "title": "More --query-driver globs for clangd, beside the build's own compilers" }
+  ],
+  "commands": [
+    { "id": "set-config", "title": "ZMK: Set Config", "kind": "command" },
+    { "id": "set-target", "title": "ZMK: Set Target", "kind": "command" },
+    { "id": "build", "title": "ZMK: Build", "kind": "command", "shortcut": "Ctrl+Alt+B" },
+    { "id": "clean", "title": "ZMK: Clean Build", "kind": "command" },
+    { "id": "deep-clean", "title": "ZMK: Deep Clean Build", "kind": "command" },
+    { "id": "minimal", "title": "ZMK: Minimal Build", "kind": "command" },
+    { "id": "stop", "title": "ZMK: Stop Build", "kind": "command" },
+    { "id": "problems", "title": "ZMK: Show Build Problems", "kind": "command" },
+    { "id": "valhalla", "title": "Valhalla", "kind": "sidebarSection", "container": "explorer" }
+  ]
+}
