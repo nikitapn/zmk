@@ -1,10 +1,16 @@
+// The model runs in LavaEditor, built for WASI (build.sh); natively there is
+// nothing to run, and `swift test` tests ZMKCore.
+#if os(WASI)
 import LavaModelGuest
 import ZMKCore
 
 /// The model's state. A model is single-threaded (Swift for WASI has no
 /// threads), so plain globals are safe: tasks interleave only at `await`.
 enum ZMK {
-    static let section = "valhalla"
+    /// The section in ZMK's own sidebar view (the `valhalla` container).
+    static let section = "build-state"
+    /// Where a build's output goes, as it runs.
+    static let buildLog = ModelOutput.channel("Build")
 
     nonisolated(unsafe) static var root = ""
     nonisolated(unsafe) static var isValhalla = false
@@ -139,6 +145,9 @@ extension ZMK {
         case .command("problems", _): return problems()
         case .sectionChildren(section, let parent, _): return InvocationResult(sectionItems: rows(under: parent))
         case .sectionAction(section, _, let action, _): return await sectionAction(action)
+        // Asked as soon as a folder opens, which is also what starts the
+        // model then — and with it clangd's configuration.
+        case .decorations("marks", _): return InvocationResult(fileDecorations: marks())
         default: return InvocationResult(error: "\(invocation.commandID) is not something ZMK does.")
         }
     }
@@ -223,3 +232,4 @@ extension ZMK {
         return InvocationResult(message: "Target: \(chosen.isEmpty ? "default" : chosen)")
     }
 }
+#endif

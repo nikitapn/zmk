@@ -21,7 +21,10 @@ let package = Package(
             dependencies: [
                 "ZMKCore",
                 .product(name: "LavaModelGuest", package: "helloworld"),
-            ]
+            ],
+            // Only for the native build `swift test` makes of every target:
+            // the SDK's JSON writer rounds numbers with libm.
+            linkerSettings: [.linkedLibrary("m", .when(platforms: [.linux]))]
         ),
         .testTarget(name: "ZMKCoreTests", dependencies: ["ZMKCore"]),
     ]

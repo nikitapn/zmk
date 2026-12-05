@@ -2,25 +2,116 @@
   "schemaVersion": 1,
   "id": "zmk",
   "model": "model.wasm",
-  "configuresServers": ["clangd"],
+  "configuresServers": [
+    "clangd"
+  ],
   "settings": [
-    { "key": "config", "type": "string", "scope": "folder", "title": "Build configuration: a configs/*.yaml name" },
-    { "key": "target", "type": "string", "scope": "folder", "title": "Ninja target to build; the configuration's default when unset" },
-    { "key": "gnb", "type": "string", "default": "gnb", "title": "The build script, relative to the root: gnb, or gnbc in a dev container" },
-    { "key": "gnbFlags", "type": "array", "default": [], "title": "Flags for gnb, before --" },
-    { "key": "gnFlags", "type": "array", "default": [], "title": "Flags after --, for ninja" },
-    { "key": "env", "type": "object", "default": {}, "title": "Environment for builds: a string sets a variable, null removes it" },
-    { "key": "queryDriver", "type": "array", "default": [], "title": "More --query-driver globs for clangd, beside the build's own compilers" }
+    {
+      "key": "config",
+      "type": "string",
+      "scope": "folder",
+      "title": "Build configuration: a configs/*.yaml name"
+    },
+    {
+      "key": "target",
+      "type": "string",
+      "scope": "folder",
+      "title": "Ninja target to build; the configuration's default when unset"
+    },
+    {
+      "key": "gnb",
+      "type": "string",
+      "default": "gnb",
+      "title": "The build script, relative to the root: gnb, or gnbc in a dev container"
+    },
+    {
+      "key": "gnbFlags",
+      "type": "array",
+      "default": [],
+      "title": "Flags for gnb, before --"
+    },
+    {
+      "key": "gnFlags",
+      "type": "array",
+      "default": [],
+      "title": "Flags after --, for ninja"
+    },
+    {
+      "key": "env",
+      "type": "object",
+      "default": {},
+      "title": "Environment for builds: a string sets a variable, null removes it"
+    },
+    {
+      "key": "queryDriver",
+      "type": "array",
+      "default": [],
+      "title": "More --query-driver globs for clangd, beside the build's own compilers"
+    }
   ],
   "commands": [
-    { "id": "set-config", "title": "ZMK: Set Config", "kind": "command" },
-    { "id": "set-target", "title": "ZMK: Set Target", "kind": "command" },
-    { "id": "build", "title": "ZMK: Build", "kind": "command", "shortcut": "Ctrl+Alt+B" },
-    { "id": "clean", "title": "ZMK: Clean Build", "kind": "command" },
-    { "id": "deep-clean", "title": "ZMK: Deep Clean Build", "kind": "command" },
-    { "id": "minimal", "title": "ZMK: Minimal Build", "kind": "command" },
-    { "id": "stop", "title": "ZMK: Stop Build", "kind": "command" },
-    { "id": "problems", "title": "ZMK: Show Build Problems", "kind": "command" },
-    { "id": "valhalla", "title": "Valhalla", "kind": "sidebarSection", "container": "explorer" }
+    {
+      "id": "set-config",
+      "title": "ZMK: Set Config",
+      "kind": "command"
+    },
+    {
+      "id": "set-target",
+      "title": "ZMK: Set Target",
+      "kind": "command"
+    },
+    {
+      "id": "build",
+      "title": "ZMK: Build",
+      "kind": "command",
+      "shortcut": "Ctrl+Alt+B"
+    },
+    {
+      "id": "clean",
+      "title": "ZMK: Clean Build",
+      "kind": "command"
+    },
+    {
+      "id": "deep-clean",
+      "title": "ZMK: Deep Clean Build",
+      "kind": "command"
+    },
+    {
+      "id": "minimal",
+      "title": "ZMK: Minimal Build",
+      "kind": "command"
+    },
+    {
+      "id": "stop",
+      "title": "ZMK: Stop Build",
+      "kind": "command"
+    },
+    {
+      "id": "problems",
+      "title": "ZMK: Show Build Problems",
+      "kind": "command"
+    },
+    {
+      "id": "valhalla",
+      "title": "Valhalla build system",
+      "kind": "sidebarContainer",
+      "icon": [
+        "m 4.33,17.12 c 0,-4.79 3.35,-8.62 7.66,-8.62 4.31,0 7.66,3.83 7.66,8.62",
+        "M 18.97,13.54 C 22.25,11.85 23.02,9.06 22.91,6.85 20.92,9.09 20.03,9.48 17.15,10.71",
+        "M 4.33,17.12 H 19.65",
+        "M 5.03,13.54 C 1.75,11.85 0.98,9.06 1.09,6.85 3.08,9.09 3.97,9.48 6.85,10.71"
+      ]
+    },
+    {
+      "id": "build-state",
+      "title": "Build",
+      "kind": "sidebarSection",
+      "container": "valhalla"
+    },
+    {
+      "id": "marks",
+      "title": "Build problems",
+      "kind": "fileDecorations"
+    }
   ]
 }

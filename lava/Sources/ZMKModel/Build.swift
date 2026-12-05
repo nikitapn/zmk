@@ -1,3 +1,6 @@
+// The model runs in LavaEditor, built for WASI (build.sh); natively there is
+// nothing to run, and `swift test` tests ZMKCore.
+#if os(WASI)
 import LavaModelGuest
 import ZMKCore
 
@@ -81,7 +84,13 @@ extension ZMK {
 
     static func run(_ build: Build) async {
         let command = build.command
-        ModelHost.log("$ cd \(command.directory) && " + command.argv.joined(separator: " "))
+        let line = "$ cd \(command.directory) && " + command.argv.joined(separator: " ")
+        ModelHost.log(line)
+        buildLog.clear()
+        buildLog.appendLine(line)
+        // Asked for by a command or a section's button, so the editor lets
+        // it bring the panel up.
+        buildLog.show()
         do {
             // gnb runs in the build folder, which a first build makes.
             let mkdir = try HostProcess.start(["mkdir", "-p", command.directory])
@@ -90,20 +99,32 @@ extension ZMK {
             build.process = process
             Task { await tick(build) }
             await withTaskGroup(of: Void.self) { group in
-                group.addTask { for await chunk in process.output { build.output.append(chunk) } }
-                group.addTask { for await chunk in process.errors { build.errors.append(chunk) } }
+                group.addTask {
+                    for await chunk in process.output {
+                        build.output.append(chunk)
+                        buildLog.append(chunk)
+                    }
+                }
+                group.addTask {
+                    for await chunk in process.errors {
+                        build.errors.append(chunk)
+                        buildLog.append(chunk)
+                    }
+                }
             }
             build.output.finish()
             build.errors.finish()
             build.status = await process.exitStatus
         } catch {
             ModelHost.log("Could not start \(command.argv.first ?? "gnb"): \(error)")
+            buildLog.appendLine("Could not start \(command.argv.first ?? "gnb"): \(error)")
             build.status = -1
         }
         build.duration = ContinuousClock.now - build.started
         build.process = nil
         report(build)
         EditorCommands.sectionChanged(section)
+        EditorCommands.decorationsChanged("marks")
         await configureClangd()
         await watchBuildFolder()
     }
@@ -131,6 +152,8 @@ extension ZMK {
             }
         }
         ModelHost.log(build.summary)
+        buildLog.appendLine("")
+        buildLog.appendLine(build.summary)
         ModelEditor.showNotice(build.summary + (build.messages.isEmpty ? "" : " — ZMK: Show Build Problems lists them."))
     }
 
@@ -159,6 +182,26 @@ extension ZMK {
         }
         return InvocationResult(diagnostics: byFile.keys.sorted().map { FileDiagnostics(path: $0, diagnostics: byFile[$0]!) },
                                 message: build.summary)
+    }
+
+    /// The files the last build found something wrong in, marked in the
+    /// Explorer as git marks changes: red for an error, its folders too.
+    static func marks() -> [FileDecoration] {
+        guard let build, !build.isRunning else { return [] }
+        var byFile: [String: (errors: Int, warnings: Int)] = [:]
+        for message in build.messages where message.path.hasPrefix(root + "/") {
+            if message.severity == .error { byFile[message.path, default: (0, 0)].errors += 1 }
+            else { byFile[message.path, default: (0, 0)].warnings += 1 }
+        }
+        return byFile.keys.sorted().map { path in
+            let counts = byFile[path]!
+            let errors = counts.errors > 0
+            let total = errors ? counts.errors : counts.warnings
+            return FileDecoration(path: path, tone: errors ? .error : .warning, badge: total > 9 ? "9+" : "\(total)",
+                                  tooltip: [counts.errors > 0 ? "\(counts.errors) error(s)" : nil,
+                                            counts.warnings > 0 ? "\(counts.warnings) warning(s)" : nil]
+                                      .compactMap { $0 }.joined(separator: ", ") + " in the last build")
+        }
     }
 
     // MARK: The Valhalla section
@@ -215,3 +258,4 @@ enum Icons {
     static let stop = ["M6 6h12v12H6z"]
     static let pencil = ["M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"]
 }
+#endif

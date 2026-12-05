@@ -29,10 +29,15 @@ Open the Valhalla root (the folder with `.gn`) in LavaEditor.
   **Minimal Build** run `gnb <config> [--clean|--deep-clean] <gnbFlags> --
   <gnFlags> [target]` in `out.<config>`, as ZMK does. A build runs in the
   background; **ZMK: Stop Build** stops it.
-- The **Valhalla** section in the Explorer shows the configuration and
-  target, each with a change button, and the build: running, built or
-  failed. Its errors and warnings open under it, and clicking one opens
-  the file at the line.
+- **Valhalla build system**, the helm in the activity bar, shows the
+  configuration and target, each with a change button, and the build:
+  running, built or failed. Its errors and warnings open under it, and
+  clicking one opens the file at the line.
+- A build's output streams into the panel's **Output** view (channel
+  *Build*), which comes up when you start one; errors and warnings are
+  coloured.
+- Files with errors or warnings in the last build are marked in the
+  Explorer, and their folders with them.
 - **ZMK: Show Build Problems** puts the last build's problems in the
   Problems panel and underlines them in the editor.
 - **clangd** is pointed at `out.<config>` (`--compile-commands-dir`), with
@@ -60,10 +65,6 @@ ZMK's VS Code settings (`zmk.*` in `.vscode/settings.json`) are not read.
 
 ## Not ported yet
 
-- Build output as it happens. The editor has no output panel for an
-  extension yet, so the Extension Log gets the command line, `FAILED:`
-  lines, the compiler's errors and warnings, and the last lines of a
-  build that failed without one.
 - Stopping a build stops `gnb`; ninja's children may finish their step.
 - The targets, source tree and args views; tests; `project.json` hover,
   definitions and references; `.ninja_deps`; the toolchain rules
